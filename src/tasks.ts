@@ -45,9 +45,10 @@ function isTask(value: unknown): value is Task {
   );
 }
 
-export function loadTasks(storage: Storage = window.localStorage): Task[] {
+// Reading window.localStorage itself throws when the browser blocks storage.
+export function loadTasks(storage?: Storage): Task[] {
   try {
-    const raw = storage.getItem(STORAGE_KEY);
+    const raw = (storage ?? window.localStorage).getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.filter(isTask) : [];
@@ -56,9 +57,9 @@ export function loadTasks(storage: Storage = window.localStorage): Task[] {
   }
 }
 
-export function saveTasks(tasks: Task[], storage: Storage = window.localStorage): boolean {
+export function saveTasks(tasks: Task[], storage?: Storage): boolean {
   try {
-    storage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    (storage ?? window.localStorage).setItem(STORAGE_KEY, JSON.stringify(tasks));
     return true;
   } catch {
     return false;

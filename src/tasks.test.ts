@@ -86,6 +86,22 @@ describe("storage", () => {
     expect(loadTasks()).toEqual([valid]);
   });
 
+  it("treats blocked storage as empty and unsaved", () => {
+    const original = Object.getOwnPropertyDescriptor(window, "localStorage")!;
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get: () => {
+        throw new DOMException("denied", "SecurityError");
+      },
+    });
+    try {
+      expect(loadTasks()).toEqual([]);
+      expect(saveTasks([])).toBe(false);
+    } finally {
+      Object.defineProperty(window, "localStorage", original);
+    }
+  });
+
   it("reports a failed save", () => {
     const full = {
       setItem: () => {
