@@ -12,10 +12,11 @@ import {
 export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>(() => loadTasks());
 
-  // Returns false when the browser refused to store the change.
+  // The list only changes when the browser stored it, so it never shows unsaved tasks.
   const commit = useCallback((next: Task[]) => {
-    setTasks(next);
-    return saveTasks(next);
+    const saved = saveTasks(next);
+    if (saved) setTasks(next);
+    return saved;
   }, []);
 
   return {

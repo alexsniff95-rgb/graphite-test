@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App";
@@ -114,6 +114,31 @@ describe("Todo list", () => {
     expect(screen.queryByRole("heading", { name: "Old task" })).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "No tasks yet" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Task deleted");
+    expect(stored()).toEqual([]);
+  });
+
+  it("does not apply a change the browser could not store", async () => {
+    const user = userEvent.setup();
+    seed([{ title: "Saved task" }]);
+    render(<App />);
+    const setItem = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new DOMException("full", "QuotaExceededError");
+    });
+
+    try {
+      await addTask(user, "Too big");
+
+      expect(screen.getByRole("status")).toHaveTextContent("Couldn't save to this browser");
+      expect(screen.queryByRole("heading", { name: "Too big" })).not.toBeInTheDocument();
+      expect(within(screen.getByRole("dialog")).getByLabelText(/Title/)).toHaveValue("Too big");
+    } finally {
+      setItem.mockRestore();
+    }
+
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Cancel" }));
+    await user.click(screen.getByRole("button", { name: "Delete Saved task" }));
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Delete task" }));
+
     expect(stored()).toEqual([]);
   });
 

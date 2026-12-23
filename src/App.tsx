@@ -10,7 +10,7 @@ import { useTasks } from "./useTasks";
 type Filter = "all" | TaskStatus;
 type FormState = { mode: "create" } | { mode: "edit"; task: Task } | null;
 
-const STORAGE_ERROR = "Couldn't save to this browser. Your change may be lost on refresh.";
+const STORAGE_ERROR = "Couldn't save to this browser, so the change wasn't applied.";
 
 export function App() {
   const { tasks, add, update, remove } = useTasks();
@@ -118,9 +118,9 @@ export function App() {
           task={form.mode === "edit" ? form.task : null}
           onClose={() => setForm(null)}
           onSubmit={(draft) => {
-            if (form.mode === "edit") report(update(form.task.id, draft), "Task updated");
-            else report(add(draft), "Task added");
-            setForm(null);
+            const saved = form.mode === "edit" ? update(form.task.id, draft) : add(draft);
+            report(saved, form.mode === "edit" ? "Task updated" : "Task added");
+            if (saved) setForm(null);
           }}
         />
       )}
