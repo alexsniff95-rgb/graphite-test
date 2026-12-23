@@ -15,7 +15,7 @@ System_Boundary(todo, "Todo List (single-page app, runs in the browser)") {
     Component(del, "DeleteTaskDialog", "React component", "Asks for confirmation before a task is deleted")
   }
   Container_Boundary(state, "State and domain layer (TypeScript)") {
-    Component(hook, "useTasks", "React hook, src/useTasks.ts", "Holds the task list in state; exposes add, update and remove; writes every change through to storage")
+    Component(hook, "useTasks", "React hook, src/useTasks.ts", "Holds the task list in state; add, update and remove apply to the stored list; follows changes from other tabs")
     Component(domain, "tasks", "Pure functions, src/tasks.ts", "Task model and statuses; createTask, updateTask, deleteTask, validateTitle, countByStatus; loadTasks and saveTasks")
   }
   ContainerDb(storage, "Browser localStorage", "Key: todo-list.tasks.v1", "JSON array of tasks; survives page refresh")

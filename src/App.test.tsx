@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { App } from "./App";
 import { STORAGE_KEY, type Task } from "./tasks";
@@ -140,6 +140,30 @@ describe("Todo list", () => {
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Delete task" }));
 
     expect(stored()).toEqual([]);
+  });
+
+  it("keeps a task saved by another tab", async () => {
+    const user = userEvent.setup();
+    seed([{ title: "Mine" }]);
+    render(<App />);
+
+    const other = { ...stored()[0], id: "other-tab", title: "From another tab" };
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify([other, ...stored()]));
+    await addTask(user, "Added here");
+
+    expect(stored().map((task) => task.title)).toEqual(["Added here", "From another tab", "Mine"]);
+    expect(screen.getByRole("heading", { name: "From another tab" })).toBeInTheDocument();
+  });
+
+  it("shows changes made in another tab", () => {
+    render(<App />);
+
+    seed([{ title: "From another tab" }]);
+    act(() => {
+      window.dispatchEvent(new StorageEvent("storage", { key: STORAGE_KEY }));
+    });
+
+    expect(screen.getByRole("heading", { name: "From another tab" })).toBeInTheDocument();
   });
 
   it("filters the list by status", async () => {
