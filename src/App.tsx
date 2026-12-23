@@ -5,12 +5,15 @@ import { DeleteTaskDialog } from "./components/DeleteTaskDialog";
 import { TaskCard } from "./components/TaskCard";
 import { TaskFormDialog } from "./components/TaskFormDialog";
 import { STATUSES, STATUS_LABELS, countByStatus, type Task, type TaskStatus } from "./tasks";
-import { useTasks } from "./useTasks";
+import { useTasks, type SaveResult } from "./useTasks";
 
 type Filter = "all" | TaskStatus;
 type FormState = { mode: "create" } | { mode: "edit"; task: Task } | null;
 
-const STORAGE_ERROR = "Couldn't save to this browser, so the change wasn't applied.";
+const ERRORS = {
+  failed: "Couldn't save to this browser, so the change wasn't applied.",
+  missing: "This task was deleted in another tab, so the change wasn't saved.",
+};
 
 export function App() {
   const { tasks, add, update, remove } = useTasks();
@@ -25,8 +28,9 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [notice]);
 
-  function report(saved: boolean, text: string) {
-    setNotice({ id: Date.now(), text: saved ? text : STORAGE_ERROR, error: !saved });
+  function report(result: SaveResult, text: string) {
+    const saved = result === "saved";
+    setNotice({ id: Date.now(), text: saved ? text : ERRORS[result], error: !saved });
   }
 
   const counts = countByStatus(tasks);
@@ -118,9 +122,9 @@ export function App() {
           task={form.mode === "edit" ? form.task : null}
           onClose={() => setForm(null)}
           onSubmit={(draft) => {
-            const saved = form.mode === "edit" ? update(form.task.id, draft) : add(draft);
-            report(saved, form.mode === "edit" ? "Task updated" : "Task added");
-            if (saved) setForm(null);
+            const result = form.mode === "edit" ? update(form.task.id, draft) : add(draft);
+            report(result, form.mode === "edit" ? "Task updated" : "Task added");
+            if (result === "saved") setForm(null);
           }}
         />
       )}

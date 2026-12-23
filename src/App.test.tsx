@@ -166,6 +166,22 @@ describe("Todo list", () => {
     expect(screen.getByRole("heading", { name: "From another tab" })).toBeInTheDocument();
   });
 
+  it("keeps the draft when the edited task was deleted in another tab", async () => {
+    const user = userEvent.setup();
+    seed([{ title: "Shared task" }]);
+    render(<App />);
+
+    await user.click(screen.getByRole("button", { name: "Edit Shared task" }));
+    const dialog = await screen.findByRole("dialog");
+    await user.type(within(dialog).getByLabelText(/Title/), " edited");
+    window.localStorage.setItem(STORAGE_KEY, "[]");
+    await user.click(within(dialog).getByRole("button", { name: "Save changes" }));
+
+    expect(screen.getByRole("status")).toHaveTextContent("deleted in another tab");
+    expect(within(screen.getByRole("dialog")).getByLabelText(/Title/)).toHaveValue("Shared task edited");
+    expect(stored()).toEqual([]);
+  });
+
   it("filters the list by status", async () => {
     const user = userEvent.setup();
     seed([{ title: "Open one" }, { title: "Done one", status: "completed" }]);
