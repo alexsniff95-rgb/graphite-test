@@ -1,0 +1,300 @@
+/* The kit sets its colour tokens on body, so derived tokens live there too. */
+body {
+  --bg: rgb(var(--bg-page));
+  --surface: rgb(var(--bg-elevated));
+  --text: rgb(var(--text-primary));
+  --text-muted: color-mix(in srgb, rgb(var(--text-primary)) 70%, transparent);
+  --border: color-mix(in srgb, rgb(var(--border-primary-strong)) 14%, transparent);
+  --accent: rgb(var(--bg-accent-primary));
+  --danger: rgb(var(--brand-red-legible));
+  --status-todo: color-mix(in srgb, rgb(var(--text-primary)) 55%, transparent);
+  --status-in-progress: rgb(var(--brand-orange-legible));
+  --status-completed: rgb(var(--brand-green-legible));
+  --radius: 10px;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px 24px 88px;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.page-summary {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.filter:hover {
+  color: var(--text);
+  background: rgb(var(--tint-secondary));
+}
+
+.filter[aria-pressed="true"] {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--bg);
+}
+
+.filter:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.filter-count {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.task-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.task {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: start;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.task-marker {
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  margin-top: 6px;
+  border-radius: 50%;
+  border: 2px solid var(--status-todo);
+}
+
+.task[data-status="in_progress"] .task-marker {
+  border-color: var(--status-in-progress);
+  background: var(--status-in-progress);
+  box-shadow: inset 0 0 0 2px var(--surface);
+}
+
+.task[data-status="completed"] .task-marker {
+  border-color: var(--status-completed);
+  background: var(--status-completed);
+}
+
+.task-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.task[data-status="completed"] .task-title {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.task-description {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.task-meta {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.task-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.task-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 64px 24px;
+  border: 1px dashed color-mix(in srgb, rgb(var(--border-primary-strong)) 24%, transparent);
+  border-radius: var(--radius);
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.empty h2 {
+  margin: 8px 0 0;
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.empty-filtered h2 {
+  margin-top: 0;
+}
+
+.empty p {
+  margin: 0 0 12px;
+  max-width: 36ch;
+}
+
+.form-fields {
+  display: grid;
+  gap: 18px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field label,
+.field-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.field-hint {
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.field-error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.page-footer {
+  margin-top: 40px;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.notice-region {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+  z-index: 100;
+}
+
+.notice {
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: rgb(var(--bg-accent-neutral));
+  color: rgb(var(--bg-page));
+  font-size: 14px;
+  animation: notice-in 160ms ease-out;
+}
+
+.notice[data-error] {
+  background: rgb(var(--bg-destructive));
+  color: rgb(var(--text-always-white));
+}
+
+@keyframes notice-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 28px 16px 88px;
+  }
+
+  h1 {
+    font-size: 26px;
+  }
+
+  .page-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .task {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .task-controls {
+    grid-column: 2;
+    justify-content: space-between;
+  }
+
+  .task-actions button,
+  .filter {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

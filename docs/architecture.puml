@@ -1,0 +1,37 @@
+@startuml architecture
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+LAYOUT_TOP_DOWN()
+title Todo List - Component diagram
+
+Person(user, "User", "Individual managing personal tasks")
+
+System_Boundary(todo, "Todo List (single-page app, runs in the browser)") {
+  Container_Boundary(ui, "UI layer (React + @devin/ds-kit)") {
+    Component(app, "App", "React component, src/App.tsx", "Page shell: header, status filters, task list, empty states, action feedback notice")
+    Component(card, "TaskCard", "React component", "Shows title, description, created date and status; inline status select, edit and delete actions")
+    Component(form, "TaskFormDialog", "React component", "Create/edit form with title, description and status; validates the required title")
+    Component(del, "DeleteTaskDialog", "React component", "Asks for confirmation before a task is deleted")
+  }
+  Container_Boundary(state, "State and domain layer (TypeScript)") {
+    Component(hook, "useTasks", "React hook, src/useTasks.ts", "Holds the task list in state; add, update and remove apply to the stored list; follows changes from other tabs")
+    Component(domain, "tasks", "Pure functions, src/tasks.ts", "Task model and statuses; createTask, updateTask, deleteTask, validateTitle, countByStatus; loadTasks and saveTasks")
+  }
+  ContainerDb(storage, "Browser localStorage", "Key: todo-list.tasks.v1", "JSON array of tasks; survives page refresh")
+}
+
+Rel(user, app, "Views, filters, adds, edits and deletes tasks", "Browser")
+Rel(app, card, "Renders one per visible task")
+Rel(app, form, "Opens for Add task / Edit")
+Rel(app, del, "Opens on Delete")
+Rel(card, app, "onEdit, onDelete, onStatusChange")
+Rel(form, app, "onSubmit(draft)")
+Rel(del, app, "onConfirm")
+Rel(form, domain, "validateTitle")
+Rel(app, hook, "tasks, add, update, remove")
+Rel(hook, domain, "createTask, updateTask, deleteTask, loadTasks, saveTasks")
+Rel(domain, storage, "Reads on load, writes on every change", "JSON")
+
+SHOW_LEGEND()
+@enduml
