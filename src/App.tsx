@@ -1,11 +1,16 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Button, IconPlusLarge, TooltipProvider } from "@devin/ds-kit";
 import { ClipboardList } from "lucide-react";
-import { DeleteTaskDialog } from "./components/DeleteTaskDialog";
 import { TaskCard } from "./components/TaskCard";
-import { TaskFormDialog } from "./components/TaskFormDialog";
 import { STATUSES, STATUS_LABELS, countByStatus, type Task, type TaskStatus } from "./tasks";
 import { useTasks, type SaveResult } from "./useTasks";
+
+const DeleteTaskDialog = lazy(() =>
+  import("./components/DeleteTaskDialog").then((m) => ({ default: m.DeleteTaskDialog })),
+);
+const TaskFormDialog = lazy(() =>
+  import("./components/TaskFormDialog").then((m) => ({ default: m.TaskFormDialog })),
+);
 
 type Filter = "all" | TaskStatus;
 type FormState = { mode: "create" } | { mode: "edit"; task: Task } | null;
@@ -116,29 +121,31 @@ export function App() {
         <footer className="page-footer">Tasks are saved in this browser.</footer>
       </div>
 
-      {form && (
-        <TaskFormDialog
-          key={form.mode === "edit" ? form.task.id : "new"}
-          task={form.mode === "edit" ? form.task : null}
-          onClose={() => setForm(null)}
-          onSubmit={(draft) => {
-            const result = form.mode === "edit" ? update(form.task.id, draft) : add(draft);
-            report(result, form.mode === "edit" ? "Task updated" : "Task added");
-            if (result === "saved") setForm(null);
-          }}
-        />
-      )}
+      <Suspense fallback={null}>
+        {form && (
+          <TaskFormDialog
+            key={form.mode === "edit" ? form.task.id : "new"}
+            task={form.mode === "edit" ? form.task : null}
+            onClose={() => setForm(null)}
+            onSubmit={(draft) => {
+              const result = form.mode === "edit" ? update(form.task.id, draft) : add(draft);
+              report(result, form.mode === "edit" ? "Task updated" : "Task added");
+              if (result === "saved") setForm(null);
+            }}
+          />
+        )}
 
-      {pendingDelete && (
-        <DeleteTaskDialog
-          task={pendingDelete}
-          onCancel={() => setPendingDelete(null)}
-          onConfirm={() => {
-            report(remove(pendingDelete.id), "Task deleted");
-            setPendingDelete(null);
-          }}
-        />
-      )}
+        {pendingDelete && (
+          <DeleteTaskDialog
+            task={pendingDelete}
+            onCancel={() => setPendingDelete(null)}
+            onConfirm={() => {
+              report(remove(pendingDelete.id), "Task deleted");
+              setPendingDelete(null);
+            }}
+          />
+        )}
+      </Suspense>
 
       <div className="notice-region" role="status" aria-live="polite">
         {notice && (
