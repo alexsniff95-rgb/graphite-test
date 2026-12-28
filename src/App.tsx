@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, IconPlusLarge, TooltipProvider } from "@devin/ds-kit";
+import { Button, IconPlusLarge, Tooltip, TooltipProvider } from "@devin/ds-kit";
 import { ClipboardList } from "lucide-react";
 import { DeleteTaskDialog } from "./components/DeleteTaskDialog";
 import { TaskCard } from "./components/TaskCard";
@@ -9,6 +9,9 @@ import { useTasks, type SaveResult } from "./useTasks";
 
 type Filter = "all" | TaskStatus;
 type FormState = { mode: "create" } | { mode: "edit"; task: Task } | null;
+
+const NEW_TASK_KEY = "n";
+const TEXT_ENTRY = "input, textarea, select, [contenteditable]:not([contenteditable='false']), [role='listbox'], [role='menu']";
 
 const ERRORS = {
   failed: "Couldn't save to this browser, so the change wasn't applied.",
@@ -27,6 +30,19 @@ export function App() {
     const timer = window.setTimeout(() => setNotice(null), 4000);
     return () => window.clearTimeout(timer);
   }, [notice]);
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key.toLowerCase() !== NEW_TASK_KEY || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.defaultPrevented || (event.target instanceof Element && event.target.closest(TEXT_ENTRY))) return;
+      if (pendingDelete || form?.mode === "edit") return;
+      event.preventDefault();
+      if (form) document.getElementById("task-title")?.focus();
+      else setForm({ mode: "create" });
+    }
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [form, pendingDelete]);
 
   function report(result: SaveResult, text: string) {
     const saved = result === "saved";
@@ -52,10 +68,17 @@ export function App() {
                 : `${counts.completed} of ${tasks.length} completed`}
             </p>
           </div>
-          <Button variant="primary-accent" size="lg" onClick={() => setForm({ mode: "create" })}>
-            <IconPlusLarge aria-hidden="true" />
-            Add task
-          </Button>
+          <Tooltip content={<>Add task <kbd className="kbd">N</kbd></>}>
+            <Button
+              variant="primary-accent"
+              size="lg"
+              aria-keyshortcuts="N"
+              onClick={() => setForm({ mode: "create" })}
+            >
+              <IconPlusLarge aria-hidden="true" />
+              Add task
+            </Button>
+          </Tooltip>
         </header>
 
         <main>

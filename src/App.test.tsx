@@ -182,6 +182,56 @@ describe("Todo list", () => {
     expect(stored()).toEqual([]);
   });
 
+  it("opens the new-task form with the N shortcut", async () => {
+    const user = userEvent.setup();
+    seed([{ title: "Existing" }]);
+    render(<App />);
+
+    await user.keyboard("n");
+    const dialog = await screen.findByRole("dialog");
+    const title = within(dialog).getByLabelText(/Title/);
+    expect(dialog).toHaveTextContent("Add task");
+    expect(title).toHaveFocus();
+
+    await user.type(title, "Plan sprint");
+    expect(title).toHaveValue("Plan sprint");
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+
+    await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add task" })).toHaveAttribute("aria-keyshortcuts", "N");
+  });
+
+  it("refocuses the title when the shortcut is pressed inside the new-task form", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.keyboard("n");
+    const dialog = await screen.findByRole("dialog");
+    within(dialog).getByRole("button", { name: "Cancel" }).focus();
+    await user.keyboard("n");
+
+    expect(within(dialog).getByLabelText(/Title/)).toHaveFocus();
+  });
+
+  it("ignores the shortcut with modifier keys or while editing a task", async () => {
+    const user = userEvent.setup();
+    seed([{ title: "Draft copy" }]);
+    render(<App />);
+
+    await user.keyboard("{Control>}n{/Control}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Edit Draft copy" }));
+    const dialog = await screen.findByRole("dialog");
+    within(dialog).getByRole("button", { name: "Cancel" }).focus();
+    await user.keyboard("n");
+
+    expect(dialog).toHaveTextContent("Edit task");
+    expect(within(dialog).getByLabelText(/Title/)).toHaveValue("Draft copy");
+    expect(within(dialog).getByRole("button", { name: "Cancel" })).toHaveFocus();
+  });
+
   it("filters the list by status", async () => {
     const user = userEvent.setup();
     seed([{ title: "Open one" }, { title: "Done one", status: "completed" }]);

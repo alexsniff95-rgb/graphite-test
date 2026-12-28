@@ -14,6 +14,8 @@ npm run lint
 npm run build   # production build in dist/
 ```
 
+Press `N` anywhere outside a text field to open the new-task form with its title focused.
+
 Requires Node 20 or later.
 
 ### Architecture
