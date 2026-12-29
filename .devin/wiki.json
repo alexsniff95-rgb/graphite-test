@@ -1,0 +1,57 @@
+{
+  "repo_notes": [
+    {
+      "content": "Repository alexsniff95-rgb/graphite-test. Keep documentation accurate to actual files in the repo, note missing source, build, or CI files clearly, and use valid Markdown."
+    }
+  ],
+  "pages": [
+    {
+      "title": "Overview",
+      "purpose": "High-level overview of the graphite-test repository, its purpose as a Graphite integration testing sandbox, and links to child pages for repository structure, integration scope, and extensibility.",
+      "page_notes": [
+        {
+          "content": "Summarize current scope clearly and link child pages without assuming unverified runtime behavior."
+        }
+      ]
+    },
+    {
+      "title": "Repository Structure & Contents",
+      "purpose": "Documents the current flat filesystem layout containing only README.md, noting the absence of source code, build scripts, or CI configurations.",
+      "parent": "Overview",
+      "page_notes": [
+        {
+          "content": "List exact files present and note where source, tests, or CI workflows are absent."
+        }
+      ]
+    },
+    {
+      "title": "Graphite Integration Scope",
+      "purpose": "Explains how Graphite workflows, stacked PRs, and review conventions relate to the repository.",
+      "parent": "Overview",
+      "page_notes": [
+        {
+          "content": "Keep guidance focused on branch and PR conventions plus verification steps."
+        }
+      ]
+    },
+    {
+      "title": "Usage & Extensibility",
+      "purpose": "Describes how to add application code, tests, documentation, and configuration safely.",
+      "parent": "Overview",
+      "page_notes": [
+        {
+          "content": "Include concise onboarding steps and edge-case checks."
+        }
+      ]
+    },
+    {
+      "title": "Glossary",
+      "purpose": "Defines key terms used across the repository and DeepWiki pages.",
+      "page_notes": [
+        {
+          "content": "Keep definitions short and unambiguous."
+        }
+      ]
+    }
+  ]
+}
