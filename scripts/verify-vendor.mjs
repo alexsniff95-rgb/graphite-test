@@ -47,7 +47,8 @@ const lockIntegrity = lock.packages?.[lockKey]?.integrity;
 const expectedIntegrity = `sha512-${digest.toString("base64")}`;
 if (lockIntegrity !== expectedIntegrity) {
   fail(
-    `package-lock.json integrity for ${lockKey} does not match ${tarballPath}\n  expected ${expectedIntegrity}\n  actual   ${lockIntegrity}`,
+    `package-lock.json integrity for ${lockKey} does not match ${tarballPath}\n  expected ${expectedIntegrity}\n  actual   ${lockIntegrity}\n` +
+      `If the tarball was intentionally updated, run: npm install --ignore-scripts ./${tarballPath}`,
   );
 }
 

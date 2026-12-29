@@ -20,7 +20,13 @@ Requires Node 20 or later.
 
 `@devin/ds-kit` is installed from `vendor/devin-ds-kit.tgz`. Its SHA-512 is committed in `vendor/devin-ds-kit.tgz.sha512`, and `scripts/verify-vendor.mjs` checks the tarball against that file and against the `integrity` in `package-lock.json`. The check runs automatically before `npm install`/`npm ci`, `npm test` and `npm run build`, or manually with `npm run verify:vendor`.
 
-To update the tarball, review its contents, replace it, then run `(cd vendor && sha512sum devin-ds-kit.tgz > devin-ds-kit.tgz.sha512) && npm install` and commit all three files.
+To update the tarball, review its contents, replace it, then refresh the checksum and the lockfile entry (a plain `npm install` keeps the old `integrity`) and commit all three files:
+
+```sh
+(cd vendor && sha512sum devin-ds-kit.tgz > devin-ds-kit.tgz.sha512)
+npm install --ignore-scripts ./vendor/devin-ds-kit.tgz
+npm run verify:vendor
+```
 
 ### Architecture
 
