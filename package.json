@@ -4,9 +4,13 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "verify:vendor": "node scripts/verify-vendor.mjs",
+    "preinstall": "node scripts/verify-vendor.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/verify-vendor.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "pretest": "node scripts/verify-vendor.mjs",
     "test": "vitest run",
     "start": "vite preview --host 0.0.0.0"
   },
