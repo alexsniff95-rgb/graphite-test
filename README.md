@@ -16,6 +16,12 @@ npm run build   # production build in dist/
 
 Requires Node 20 or later.
 
+### Vendored UI kit
+
+`@devin/ds-kit` is installed from `vendor/devin-ds-kit.tgz`. Its SHA-512 is committed in `vendor/devin-ds-kit.tgz.sha512`, and `scripts/verify-vendor.mjs` checks the tarball against that file and against the `integrity` in `package-lock.json`. The check runs automatically before `npm install`/`npm ci`, `npm test` and `npm run build`, or manually with `npm run verify:vendor`.
+
+To update the tarball, review its contents, replace it, then run `(cd vendor && sha512sum devin-ds-kit.tgz > devin-ds-kit.tgz.sha512) && npm install` and commit all three files.
+
 ### Architecture
 
 ![C4 component diagram](docs/architecture.png)
